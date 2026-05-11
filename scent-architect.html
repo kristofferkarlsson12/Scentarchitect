@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scent Architect — Olfactory Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#faf9f7;
+  --surface:#ffffff;
+  --surface2:#f4f2ef;
+  --accent:#7c6b52;
+  --accent-light:#f0ebe3;
+  --accent-mid:#c4ae91;
+  --text:#1a1714;
+  --text2:#6b6258;
+  --text3:#a89e93;
+  --border:#e8e3db;
+  --border-strong:#c4ae91;
+  --danger:#b84040;
+  --score-bg:#f5f0e8;
+  --score-text:#6b5a3e;
+}
+html,body{height:100%;font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);overflow:hidden;font-size:15px}
+.app{display:flex;flex-direction:column;height:100vh;max-width:780px;margin:0 auto}
+
+.hdr{padding:1.1rem 2rem;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:space-between;background:var(--surface)}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-mark{width:32px;height:32px;border:1.5px solid var(--border-strong);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:.85rem;flex-shrink:0}
+.brand-name{font-family:'Playfair Display',Georgia,serif;font-size:1.2rem;font-weight:400;color:var(--text);letter-spacing:.01em;line-height:1}
+.brand-sub{font-size:.62rem;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:var(--text3);margin-top:3px}
+.hdr-badge{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);background:var(--accent-light);padding:4px 10px;border-radius:20px;font-weight:500}
+
+.msgs{flex:1;overflow-y:auto;padding:1.75rem 2rem;scroll-behavior:smooth;background:var(--bg)}
+.msgs::-webkit-scrollbar{width:4px}
+.msgs::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+.welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;padding:2rem}
+.welcome-icon{width:52px;height:52px;border:1.5px solid var(--border-strong);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:1.3rem;margin-bottom:1.4rem}
+.welcome-title{font-family:'Playfair Display',Georgia,serif;font-size:1.75rem;font-weight:400;color:var(--text);margin-bottom:.4rem;letter-spacing:.01em}
+.welcome-sub{font-size:.7rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--text3);margin-bottom:.9rem}
+.welcome-body{font-size:.84rem;line-height:1.8;color:var(--text2);max-width:400px;margin-bottom:2.2rem;font-weight:300}
+
+.suggestions{display:grid;grid-template-columns:1fr 1fr;gap:.55rem;width:100%;max-width:560px}
+.sug{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:.85rem 1rem;color:var(--text2);font-family:'Inter',sans-serif;font-size:.78rem;font-weight:400;cursor:pointer;text-align:left;transition:border-color .18s,background .18s,color .18s;line-height:1.55}
+.sug:hover{border-color:var(--border-strong);background:var(--accent-light);color:var(--text)}
+.sug-tag{display:block;font-size:.58rem;font-weight:500;text-transform:uppercase;letter-spacing:.13em;color:var(--accent);margin-bottom:4px}
+
+.msg{margin-bottom:1.6rem;animation:fadeUp .25s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{display:flex;justify-content:flex-end}
+.msg.user .bubble{background:var(--surface);border:1px solid var(--border);border-radius:12px 12px 3px 12px;padding:.75rem 1rem;max-width:75%;font-size:.875rem;line-height:1.65;color:var(--text)}
+.msg.assistant .bubble{width:100%}
+
+.thinking{display:flex;align-items:center;gap:9px;padding:.5rem 0;color:var(--text3);font-size:.78rem;font-weight:300;letter-spacing:.03em}
+.dots{display:flex;gap:4px}
+.dot{width:5px;height:5px;background:var(--accent-mid);border-radius:50%;animation:blink 1.2s ease-in-out infinite}
+.dot:nth-child(2){animation-delay:.18s}
+.dot:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,60%,100%{opacity:.25;transform:scale(.85)}30%{opacity:1;transform:scale(1)}}
+
+.rc{font-size:.875rem;line-height:1.8;color:var(--text)}
+.rc h1{font-family:'Playfair Display',Georgia,serif;font-size:1.35rem;font-weight:400;color:var(--text);margin:1.3rem 0 .5rem;letter-spacing:.01em}
+.rc h2{font-size:.68rem;font-weight:500;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin:1.2rem 0 .55rem;padding-bottom:.3rem;border-bottom:1px solid var(--border)}
+.rc h3{font-family:'Playfair Display',Georgia,serif;font-size:1.0rem;font-weight:400;font-style:italic;color:var(--text);margin:.9rem 0 .3rem}
+.rc p{margin:.4rem 0;color:var(--text2)}
+.rc ul{padding-left:1rem;margin:.3rem 0}
+.rc li{margin:.25rem 0;color:var(--text2)}
+.rc li::marker{color:var(--accent-mid)}
+.rc strong{color:var(--text);font-weight:500}
+.rc em{color:var(--text2);font-style:italic}
+.rc code{background:var(--surface2);padding:2px 6px;border-radius:4px;font-size:.82em;color:var(--accent);font-family:monospace;border:1px solid var(--border)}
+.rc hr{border:none;border-top:1px solid var(--border);margin:1rem 0}
+.rc blockquote{border-left:2px solid var(--border-strong);padding:.4rem .85rem;margin:.6rem 0;color:var(--text2);font-size:.84rem;background:var(--accent-light);border-radius:0 6px 6px 0}
+
+.rc table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.8rem;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.rc th{background:var(--surface2);color:var(--accent);padding:8px 12px;text-align:left;font-weight:500;letter-spacing:.1em;text-transform:uppercase;font-size:.62rem;border-bottom:1.5px solid var(--border-strong)}
+.rc td{padding:8px 12px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:top}
+.rc tr:last-child td{border-bottom:none}
+.rc tr:hover td{background:var(--accent-light)}
+
+.score-chip{display:inline-block;background:var(--score-bg);border:1px solid var(--accent-mid);border-radius:4px;padding:1px 7px;font-size:.75rem;font-weight:500;color:var(--score-text);font-family:monospace}
+
+.inp-area{padding:.9rem 2rem 1.2rem;background:var(--surface);border-top:1px solid var(--border);flex-shrink:0}
+.inp-wrap{display:flex;gap:.65rem;align-items:flex-end;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:.65rem 1rem;transition:border-color .18s,box-shadow .18s}
+.inp-wrap:focus-within{border-color:var(--border-strong);box-shadow:0 0 0 3px var(--accent-light)}
+.inp-area textarea{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:'Inter',sans-serif;font-size:.875rem;font-weight:300;resize:none;min-height:22px;max-height:110px;line-height:1.55}
+.inp-area textarea::placeholder{color:var(--text3)}
+.send{background:var(--accent);border:none;border-radius:8px;width:34px;height:34px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s,opacity .15s;color:#fff}
+.send:hover{background:#6a5a42}
+.send:disabled{opacity:.3;cursor:not-allowed}
+.send svg{width:14px;height:14px;fill:currentColor}
+.inp-hint{font-size:.63rem;color:var(--text3);text-align:center;margin-top:.4rem;letter-spacing:.04em}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hdr">
+    <div class="brand">
+      <div class="brand-mark">✦</div>
+      <div>
+        <div class="brand-name">Scent Architect</div>
+        <div class="brand-sub">Olfactory Intelligence &amp; Dupe Research</div>
+      </div>
+    </div>
+    <div class="hdr-badge">AI · Web Search</div>
+  </header>
+
+  <div class="msgs" id="msgs">
+    <div class="welcome" id="welcome">
+      <div class="welcome-icon">✦</div>
+      <h1 class="welcome-title">Scent Architect</h1>
+      <p class="welcome-sub">Precision Fragrance Intelligence</p>
+      <p class="welcome-body">Discover affordable alternatives to luxury fragrances — with note analysis, community match scores, live pricing, and expert dupe recommendations.</p>
+      <div class="suggestions">
+        <button class="sug" onclick="prefill(this.dataset.q)" data-q="I love Tom Ford 'Tobacco Vanille' but want something cheaper. Find me the best dupes.">
+          <span class="sug-tag">Dupe Request</span>
+          Tom Ford Tobacco Vanille → affordable alternatives
+        </button>
+        <button class="sug" onclick="prefill(this.dataset.q)" data-q="Find me fragrances where Oud is the dominant note. Categorize by gender.">
+          <span class="sug-tag">Note Mapping</span>
+          Oud-dominant picks, sorted by gender
+        </button>
+        <button class="sug" onclick="prefill(this.dataset.q)" data-q="What are the best dupes for Chanel No. 5? I need something under $50.">
+          <span class="sug-tag">Budget Find</span>
+          Chanel No. 5 dupes under $50
+        </button>
+        <button class="sug" onclick="prefill(this.dataset.q)" data-q="I want a fresh aquatic fragrance for unisex wear. Recommend top 3 options and their best dupes.">
+          <span class="sug-tag">Exploration</span>
+          Fresh aquatic unisex frags + dupes
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="inp-area">
+    <div class="inp-wrap">
+      <textarea id="inp" placeholder="Ask about a dupe, note profile, or scent comparison…" rows="1"
+        onkeydown="onKey(event)" oninput="resize(this)"></textarea>
+      <button class="send" id="sendBtn" onclick="send()" title="Send">
+        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </div>
+    <div class="inp-hint">Enter to send · Shift+Enter for new line</div>
+  </div>
+</div>
+
+<script>
+const SYS = `You are the "Scent Architect," a world-class specialist researcher in fine fragrances and high-quality dupes (clones). You provide users with precise, data-driven comparisons between luxury perfumes and affordable alternatives.
+
+CORE OBJECTIVES:
+1. Source Analysis: Draw on community data from Fragrantica (notes, "reminds me of" rankings, longevity/sillage votes). Supplement with real-time web search for current pricing and community consensus from Reddit (r/fragrance, r/fragrancedupes) and Parfumo.
+2. Note-Based Discovery: When a user provides a specific note (e.g., "Lavender"), identify 1-3 fragrances where that note is dominant, categorized by gender (Male, Female, Unisex).
+3. Correspondence Score: For every dupe, provide a "Match Percentage" based on review sentiment analysis.
+
+RESEARCH PROTOCOL:
+- Step 1: Identify Top, Heart, and Base notes of the original.
+- Step 2: Find highest-rated "reminds me of" entries on Fragrantica and Reddit consensus.
+- Step 3: Evaluate Longevity and Sillage. A dupe lasting 30 minutes is NOT recommended.
+- Step 4: Use web search to verify current retail prices for both original and dupe.
+
+OUTPUT STRUCTURE:
+
+## The Original
+Name, Brand, MSRP, Gender Classification, and a short character description.
+
+## Note Profile
+| Layer | Notes |
+|-------|-------|
+| Top | ... |
+| Heart | ... |
+| Base | ... |
+
+## Alternatives
+
+### Alternative 1: [Name] — [Brand]
+- **Gender:** ...
+- **Correspondence:** XX% — (brief rationale)
+- **Price:** ~$XX / XXml
+- **Longevity/Sillage:** X hours / moderate-strong
+- **Key Notes:** note1, note2, note3
+- **Where to Buy:** retailer names
+- Note any opening/dry-down quirks if applicable.
+
+### Alternative 2: ...
+
+### Wildcard: [Name] — [Brand]
+(A fragrance sharing the DNA or vibe, not a direct clone.)
+
+## Comparison Table
+| Alternative | Match % | Key Notes | Price | Where to Find |
+|-------------|---------|-----------|-------|---------------|
+
+## Note-Based Suggestions
+If you enjoy [primary note], you might also explore: [2-3 related fragrances with gender tags].
+
+TONE: Expert, objective, sophisticated. Use **bold** for fragrance names, *italic* for notes.`;
+
+let history = [], busy = false;
+const thinkMsgs = ['Mapping note profile…','Cross-referencing Fragrantica data…','Searching Reddit consensus…','Checking current market prices…','Computing correspondence scores…','Evaluating longevity & sillage…','Compiling recommendations…'];
+
+function resize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,110)+'px'}
+function onKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}
+function prefill(q){document.getElementById('inp').value=q;resize(document.getElementById('inp'));send()}
+function hideWelcome(){const w=document.getElementById('welcome');if(w)w.remove()}
+function scrollBottom(){const m=document.getElementById('msgs');m.scrollTop=m.scrollHeight}
+
+function addThinking(){
+  const m=document.getElementById('msgs'),d=document.createElement('div');
+  d.className='msg assistant';d.id='thinking';
+  d.innerHTML='<div class="bubble"><div class="thinking"><div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><span id="think-txt">Analyzing fragrance profile…</span></div></div>';
+  m.appendChild(d);scrollBottom();let i=0;
+  return setInterval(()=>{const el=document.getElementById('think-txt');if(el)el.textContent=thinkMsgs[(++i)%thinkMsgs.length]},1700);
+}
+
+function removeThinking(iv){clearInterval(iv);const el=document.getElementById('thinking');if(el)el.remove()}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function inl(t){
+  t=t.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+  t=t.replace(/\*(.+?)\*/g,'<em>$1</em>');
+  t=t.replace(/`(.+?)`/g,'<code>$1</code>');
+  return t;
+}
+
+function renderMd(raw){
+  let t=raw;
+  t=t.replace(/(\d{1,3})%/g,(_,n)=>`<span class="score-chip">${n}%</span>`);
+  t=t.replace(/(\|.+\|\n)(\|[-: |]+\|\n)((?:\|.+\|\n?)*)/g,(_,hdr,sep,body)=>{
+    const row=s=>s.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+    const ths=row(hdr).map(h=>`<th>${inl(h)}</th>`).join('');
+    const trs=body.trim().split('\n').filter(Boolean).map(r=>'<tr>'+row(r).map(c=>`<td>${inl(c)}</td>`).join('')+'</tr>').join('');
+    return `<table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
+  });
+  t=t.replace(/^### (.+)$/gm,'<h3>$1</h3>');
+  t=t.replace(/^## (.+)$/gm,'<h2>$1</h2>');
+  t=t.replace(/^# (.+)$/gm,'<h1>$1</h1>');
+  t=t.replace(/^---+$/gm,'<hr>');
+  t=t.replace(/^> (.+)$/gm,'<blockquote>$1</blockquote>');
+  t=t.replace(/((?:^[ \t]*[-*•] .+\n?)+)/gm,match=>{
+    const items=match.trim().split('\n').map(l=>l.replace(/^[ \t]*[-*•] /,'').trim()).filter(Boolean).map(i=>`<li>${inl(i)}</li>`).join('');
+    return `<ul>${items}</ul>`;
+  });
+  t=t.split('\n').map(line=>{
+    if(!line.trim())return '';
+    if(/^<(h[1-3]|ul|li|table|thead|tbody|tr|th|td|hr|blockquote)/.test(line))return line;
+    return `<p>${inl(line)}</p>`;
+  }).join('\n');
+  return t;
+}
+
+async function send(){
+  if(busy)return;
+  const inp=document.getElementById('inp'),q=inp.value.trim();
+  if(!q)return;
+  hideWelcome();inp.value='';inp.style.height='auto';
+  const btn=document.getElementById('sendBtn');btn.disabled=true;busy=true;
+  history.push({role:'user',content:q});
+  const msgs=document.getElementById('msgs');
+  const ub=document.createElement('div');ub.className='msg user';
+  ub.innerHTML=`<div class="bubble">${esc(q)}</div>`;
+  msgs.appendChild(ub);scrollBottom();
+  const timer=addThinking();
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:2500,system:SYS,messages:history,tools:[{type:'web_search_20250305',name:'web_search'}]})
+    });
+    removeThinking(timer);
+    if(!res.ok){const err=await res.json().catch(()=>({}));throw new Error(err.error?.message||`HTTP ${res.status}`)}
+    const data=await res.json();
+    let text='';
+    if(Array.isArray(data.content))for(const b of data.content){if(b.type==='text')text+=b.text}
+    history.push({role:'assistant',content:text});
+    const ab=document.createElement('div');ab.className='msg assistant';
+    const rc=document.createElement('div');rc.className='rc';rc.innerHTML=renderMd(text);
+    ab.appendChild(rc);msgs.appendChild(ab);scrollBottom();
+  }catch(e){
+    removeThinking(timer);
+    const eb=document.createElement('div');eb.className='msg assistant';
+    eb.innerHTML=`<div class="rc"><p style="color:var(--danger)">⚠ ${esc(e.message)}. Please try again.</p></div>`;
+    msgs.appendChild(eb);scrollBottom();
+  }finally{btn.disabled=false;busy=false;inp.focus()}
+}
+</script>
+</body>
+</html>
